@@ -336,15 +336,16 @@
       gap: 8px;
     }
     .pill-btn {
-      flex: 1;
-      min-width: 90px;
-      padding: 9px 10px;
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 8px 10px;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.15);
       background: rgba(255, 255, 255, 0.04);
       color: var(--text-dim);
       font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.74rem;
+      white-space: nowrap;
       cursor: pointer;
       transition: all 0.15s ease;
       text-transform: uppercase;
@@ -530,13 +531,25 @@
     #hud {
       position: fixed;
       inset: 0;
-      z-index: 20;
+      z-index: 35;
       pointer-events: none;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       padding: 12px 16px;
       transition: opacity 0.25s ease;
+    }
+    #summary-modal {
+      padding-top: 112px;
+      padding-bottom: 84px;
+    }
+    #summary-modal .modal-card {
+      max-height: calc(100vh - 200px);
+    }
+    .btn-muted {
+      background: rgba(255, 30, 86, 0.24) !important;
+      border-color: rgba(255, 30, 86, 0.7) !important;
+      color: #ffb3c6 !important;
     }
     #hud.hidden {
       opacity: 0;
@@ -873,6 +886,7 @@
               <button class="pill-btn" data-diff="intermediate">Intermediate</button>
               <button class="pill-btn" data-diff="professional">Professional</button>
               <button class="pill-btn" data-diff="legend">Legend</button>
+              <button class="pill-btn" data-diff="epic">Epic</button>
             </div>
           </div>
 
@@ -883,10 +897,13 @@
             </div>
             <div class="glass-panel" style="padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-radius:12px;">
               <div style="min-width:0;">
-                <div style="font-weight:800;font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="home-track-title">Hip Hop 80 BPM Melodic Beat</div>
-                <div style="font-size:0.74rem;color:var(--text-dim);" id="home-track-sub">Jason Music &bull; 80 BPM</div>
+                <div style="font-weight:800;font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="home-track-title">Forever Young</div>
+                <div style="font-size:0.74rem;color:var(--text-dim);" id="home-track-sub">BeatKitchen &bull; 96 BPM</div>
               </div>
-              <button class="btn btn-sm" id="btn-home-preview">Preview</button>
+              <div style="display:flex;gap:6px;flex-shrink:0;">
+                <button class="btn btn-sm" id="btn-home-preview">Preview</button>
+                <button class="btn btn-ghost btn-sm" id="btn-home-mute">Mute Music</button>
+              </div>
             </div>
           </div>
         </div>
@@ -930,10 +947,9 @@
       <div class="controls-legend">
         <span><span class="kbd">A</span>Left Punch (Blue)</span>
         <span><span class="kbd">D</span>Right Punch (Red)</span>
-        <span><span class="kbd">&larr;</span><span class="kbd">&rarr;</span>Switch Lane</span>
-        <span><span class="kbd">Space</span>Jump</span>
         <span><span class="kbd">&darr;</span>Crouch</span>
-        <span><span class="kbd">+</span><span class="kbd">-</span>Speed</span>
+        <span><span class="kbd">+</span><span class="kbd">-</span>Speed (VR Stick Up/Down)</span>
+        <span><span class="kbd">M</span>Mute Music</span>
         <span><span class="kbd">Esc</span>Pause</span>
       </div>
     </div>
@@ -994,10 +1010,6 @@
         <div class="setting-row">
           <div class="setting-top"><span>Crouch Sensitivity</span><span class="setting-val" id="val-crouch-sens">0.28m</span></div>
           <input type="range" id="set-crouch-sens" min="0.15" max="0.50" step="0.02" value="0.28" />
-        </div>
-        <div class="setting-row">
-          <div class="setting-top"><span>Lane Movement Sensitivity</span><span class="setting-val" id="val-move-sens">0.35m</span></div>
-          <input type="range" id="set-move-sens" min="0.18" max="0.60" step="0.02" value="0.35" />
         </div>
         <div class="setting-row">
           <div class="setting-top"><span>Standing Height Calibration</span><span class="setting-val" id="val-height">1.65m</span></div>
@@ -1104,7 +1116,7 @@
           <span style="color:var(--neon-purple);" id="hud-level-mode">LVL 1 &bull; RHYTHM</span>
         </div>
         <div class="health-track"><div class="health-fill" id="hud-health-fill"></div></div>
-        <div style="font-size:0.7rem;color:var(--text-dim);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="hud-track-name">Track: Hip Hop 80 BPM</div>
+        <div style="font-size:0.7rem;color:var(--text-dim);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="hud-track-name">Track: Forever Young</div>
       </div>
 
       <!-- Top Center: Score, Combo, Time -->
@@ -1117,13 +1129,9 @@
         </div>
       </div>
 
-      <!-- Top Right: Lane, Perfect/Miss, Calories -->
+      <!-- Top Right: Perfect/Miss, Calories -->
       <div class="glass-panel hud-box" style="text-align:right;">
-        <div class="lane-indicator">
-          <span class="lane-pill" id="lane-pill-0">LEFT</span>
-          <span class="lane-pill active" id="lane-pill-1">CENTER</span>
-          <span class="lane-pill" id="lane-pill-2">RIGHT</span>
-        </div>
+        <div style="font-size:0.72rem;font-weight:800;color:var(--neon-cyan);letter-spacing:0.12em;margin-bottom:6px;">SINGLE LANE ARENA</div>
         <div style="font-size:0.74rem;display:flex;justify-content:flex-end;gap:10px;font-weight:700;">
           <span style="color:var(--neon-gold);" id="hud-perfect">PERF 0</span>
           <span style="color:var(--neon-red);" id="hud-miss">MISS 0</span>
@@ -1159,14 +1167,12 @@
 
       <div class="touch-controls">
         <button class="ctrl-btn left-punch" id="btn-touch-left-punch">L PUNCH [A]</button>
-        <button class="ctrl-btn" id="btn-touch-left">&larr;</button>
-        <button class="ctrl-btn" id="btn-touch-jump">JUMP</button>
-        <button class="ctrl-btn" id="btn-touch-crouch">DUCK</button>
-        <button class="ctrl-btn" id="btn-touch-right">&rarr;</button>
+        <button class="ctrl-btn" id="btn-touch-crouch">CROUCH [&darr;]</button>
         <button class="ctrl-btn right-punch" id="btn-touch-right-punch">R PUNCH [D]</button>
       </div>
 
-      <div style="display:flex;gap:6px;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-sm" id="btn-hud-mute">Mute Music</button>
         <button class="btn btn-ghost btn-sm" id="btn-hud-pause">Pause</button>
         <button class="btn btn-ghost btn-sm" id="btn-hud-restart">Restart</button>
         <button class="btn btn-danger btn-sm" id="btn-hud-exit">Exit</button>
@@ -1227,7 +1233,7 @@
     ];
 
     const GAME_MODES = [
-      { id: 'rhythm', name: 'Rhythm Challenge', desc: 'Beat-synced boxing combos + lane walls, jumps & ducks.' },
+      { id: 'rhythm', name: 'Rhythm Challenge', desc: 'Beat-synced boxing combos + overhead crouch hurdles.' },
       { id: 'training', name: 'Boxing Training', desc: 'Guided technique cues with zero health penalties.' },
       { id: 'boss', name: 'Boss Fight', desc: 'Defeat Mech KRONOS-X9 using counter-combos.' },
       { id: 'fitness', name: 'Fitness Challenge', desc: 'Timed cardio rounds, rest intervals & punch goals.' },
@@ -1302,6 +1308,65 @@
             { hand: 'both', type: 'double', beats: 2.15, zone: 'mid' }
           ]
         }
+      ],
+      epic: [
+        {
+          name: 'EPIC PEEK-A-BOO COUNTER (L-R-L-R-L-R)',
+          steps: [
+            { hand: 'left', type: 'jab', beats: 0, zone: 'mid', spread: 0.22 },
+            { hand: 'right', type: 'cross', beats: 0.32, zone: 'mid', spread: 0.22 },
+            { hand: 'left', type: 'hook', beats: 0.72, zone: 'mid', spread: 0.36 },
+            { hand: 'right', type: 'hook', beats: 1.04, zone: 'mid', spread: 0.36 },
+            { hand: 'left', type: 'uppercut', beats: 1.42, zone: 'mid', spread: 0.20 },
+            { hand: 'right', type: 'cross', beats: 1.76, zone: 'mid', spread: 0.26 }
+          ]
+        },
+        {
+          name: 'EPIC RAPID SHIFTER (1-2-3-2-3-2)',
+          steps: [
+            { hand: 'left', type: 'jab', beats: 0, zone: 'mid', spread: 0.22 },
+            { hand: 'right', type: 'cross', beats: 0.34, zone: 'mid', spread: 0.24 },
+            { hand: 'left', type: 'hook', beats: 0.70, zone: 'mid', spread: 0.38 },
+            { hand: 'right', type: 'cross', beats: 1.06, zone: 'mid', spread: 0.24 },
+            { hand: 'left', type: 'hook', beats: 1.40, zone: 'mid', spread: 0.38 },
+            { hand: 'right', type: 'cross', beats: 1.74, zone: 'mid', spread: 0.24 }
+          ]
+        },
+        {
+          name: 'EPIC DEMPSEY ROLL BARRAGE (L-R-L-R-L-R-L-R)',
+          steps: [
+            { hand: 'left', type: 'hook', beats: 0, zone: 'mid', spread: 0.36 },
+            { hand: 'right', type: 'hook', beats: 0.30, zone: 'mid', spread: 0.36 },
+            { hand: 'left', type: 'hook', beats: 0.60, zone: 'mid', spread: 0.38 },
+            { hand: 'right', type: 'hook', beats: 0.90, zone: 'mid', spread: 0.38 },
+            { hand: 'left', type: 'uppercut', beats: 1.20, zone: 'mid', spread: 0.24 },
+            { hand: 'right', type: 'uppercut', beats: 1.50, zone: 'mid', spread: 0.24 },
+            { hand: 'left', type: 'hook', beats: 1.80, zone: 'mid', spread: 0.36 },
+            { hand: 'right', type: 'cross', beats: 2.10, zone: 'mid', spread: 0.24 }
+          ]
+        },
+        {
+          name: 'EPIC PHILLY SHELL COUNTER (1-1-2-3-6-3)',
+          steps: [
+            { hand: 'left', type: 'jab', beats: 0, zone: 'mid', spread: 0.20 },
+            { hand: 'left', type: 'jab', beats: 0.30, zone: 'mid', spread: 0.20 },
+            { hand: 'right', type: 'cross', beats: 0.66, zone: 'mid', spread: 0.24 },
+            { hand: 'left', type: 'hook', beats: 1.00, zone: 'mid', spread: 0.38 },
+            { hand: 'right', type: 'uppercut', beats: 1.34, zone: 'mid', spread: 0.22 },
+            { hand: 'left', type: 'hook', beats: 1.68, zone: 'mid', spread: 0.38 }
+          ]
+        },
+        {
+          name: 'EPIC FLURRY & OVERHAND FINISH',
+          steps: [
+            { hand: 'left', type: 'hook', beats: 0, zone: 'mid', spread: 0.36 },
+            { hand: 'right', type: 'hook', beats: 0.32, zone: 'mid', spread: 0.36 },
+            { hand: 'left', type: 'uppercut', beats: 0.66, zone: 'mid', spread: 0.22 },
+            { hand: 'right', type: 'cross', beats: 1.00, zone: 'mid', spread: 0.26 },
+            { hand: 'left', type: 'hook', beats: 1.34, zone: 'mid', spread: 0.38 },
+            { hand: 'right', type: 'cross', beats: 1.68, zone: 'mid', spread: 0.24 }
+          ]
+        }
       ]
     };
 
@@ -1316,7 +1381,7 @@
       { id: 'century', name: 'Century Boxer', desc: 'Reach 100 cumulative career punches.' }
     ];
 
-    const LANE_X = [-1.05, 0, 1.05];
+    const LANE_X = [0];
     const STORAGE_KEY = 'neon_strike_xr_v1';
 
     // =========================================================================
@@ -1324,19 +1389,20 @@
     // =========================================================================
     const defaultData = {
       settings: {
-        trackIndex: 0,
+        trackIndex: 4,
+        musicMuted: false,
         musicVolume: 0.75,
         sfxVolume: 0.85,
         speed: 1.0,
         punchSensitivity: 1.0,
         crouchSensitivity: 0.28,
-        moveSensitivity: 0.35,
         standingHeight: 1.65,
         durationMin: 2,
         vfxQuality: 'high',
         haptics: true,
         seatedMode: false,
-        warmupCooldown: false
+        warmupCooldown: false,
+        v2DefaultTrackApplied: true
       },
       profile: {
         xp: 0,
@@ -1355,8 +1421,13 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return structuredCloneSafe(defaultData);
         const parsed = JSON.parse(raw);
+        const mergedSettings = Object.assign({}, defaultData.settings, parsed.settings || {});
+        if (!parsed.settings || !parsed.settings.v2DefaultTrackApplied) {
+          mergedSettings.trackIndex = 4;
+          mergedSettings.v2DefaultTrackApplied = true;
+        }
         return {
-          settings: Object.assign({}, defaultData.settings, parsed.settings || {}),
+          settings: mergedSettings,
           profile: Object.assign({}, defaultData.profile, parsed.profile || {})
         };
       } catch (e) {
@@ -1395,7 +1466,9 @@
         this.usingFallbackSynth = false;
         this.isMusicPlaying = false;
         this.isPreviewing = false;
-        this.currentTrackIndex = appData.settings.trackIndex || 0;
+        this.isMusicMuted = !!appData.settings.musicMuted;
+        this.musicEl.muted = this.isMusicMuted;
+        this.currentTrackIndex = (typeof appData.settings.trackIndex === 'number') ? appData.settings.trackIndex : 4;
         this.synthStep = 0;
         this.synthAccum = 0;
         this.beatPhase = 0;
@@ -1432,6 +1505,20 @@
 
       applyVolumes() {
         this.musicEl.volume = appData.settings.musicVolume;
+        this.musicEl.muted = this.isMusicMuted;
+      }
+
+      setMusicMuted(muted) {
+        this.isMusicMuted = !!muted;
+        this.musicEl.muted = this.isMusicMuted;
+        appData.settings.musicMuted = this.isMusicMuted;
+        saveData();
+        syncMuteButtons();
+      }
+
+      toggleMusicMute() {
+        this.setMusicMuted(!this.isMusicMuted);
+        showToast(this.isMusicMuted ? 'Music muted' : 'Music unmuted');
       }
 
       applySpeed(speed) {
@@ -1449,6 +1536,7 @@
           this.musicEl.src = t.url;
         }
         this.musicEl.volume = appData.settings.musicVolume;
+        this.musicEl.muted = this.isMusicMuted;
         this.applySpeed(isPreview ? 1.0 : appData.settings.speed);
         this.musicEl.currentTime = 0;
         const p = this.musicEl.play();
@@ -1485,7 +1573,7 @@
       }
 
       updateFallbackSynth(dt, bpm, speed) {
-        if (!this.isMusicPlaying || !this.usingFallbackSynth || !this.ctx || appData.settings.musicVolume <= 0.01) return;
+        if (!this.isMusicPlaying || !this.usingFallbackSynth || !this.ctx || this.isMusicMuted || appData.settings.musicVolume <= 0.01) return;
         const stepDur = (60 / (bpm * speed)) / 2; // eighth notes
         this.synthAccum += dt;
         while (this.synthAccum >= stepDur) {
@@ -1684,22 +1772,21 @@
     }
     buildStarfield(2400);
 
-    // Arena Runway Platform & Lane Dividers
+    // Arena Runway Platform (Single Lane, matte non-reflective surface)
     const runwayFloor = new THREE.Mesh(
-      new THREE.PlaneGeometry(4.2, 70),
-      new THREE.MeshStandardMaterial({ color: 0x070b1e, metalness: 0.75, roughness: 0.28, transparent: true, opacity: 0.88 })
+      new THREE.PlaneGeometry(2.0, 70),
+      new THREE.MeshBasicMaterial({ color: 0x060916, transparent: true, opacity: 0.92 })
     );
     runwayFloor.rotation.x = -Math.PI / 2;
     runwayFloor.position.set(0, 0, -28);
     spaceEnvGroup.add(runwayFloor);
 
-    // Glowing lane rails (always visible, including AR passthrough)
-    const railMatCyan = new THREE.MeshBasicMaterial({ color: 0x1d4ed8, transparent: true, opacity: 0.9 });
-    const railMatPurple = new THREE.MeshBasicMaterial({ color: 0x991b1b, transparent: true, opacity: 0.82 });
-    [-1.65, -0.525, 0.525, 1.65].forEach((xPos, idx) => {
+    // Single-lane outer rails (always visible, including AR passthrough)
+    const railMatCyan = new THREE.MeshBasicMaterial({ color: 0x1d4ed8, transparent: true, opacity: 0.85 });
+    [-0.95, 0.95].forEach((xPos) => {
       const rail = new THREE.Mesh(
-        new THREE.BoxGeometry(idx === 0 || idx === 3 ? 0.06 : 0.03, 0.03, 66),
-        idx === 0 || idx === 3 ? railMatCyan : railMatPurple
+        new THREE.BoxGeometry(0.055, 0.03, 66),
+        railMatCyan
       );
       rail.position.set(xPos, 0.02, -28);
       trackGroup.add(rail);
@@ -1707,7 +1794,7 @@
 
     // Strike Zone Indicator Line (z = -0.85)
     const strikeLine = new THREE.Mesh(
-      new THREE.BoxGeometry(3.4, 0.025, 0.07),
+      new THREE.BoxGeometry(1.9, 0.025, 0.07),
       new THREE.MeshBasicMaterial({ color: 0x00ff9d, transparent: true, opacity: 0.9 })
     );
     strikeLine.position.set(0, 0.03, -0.85);
@@ -1856,45 +1943,72 @@
       }
     }
 
-    // 3D World-Space VR/AR HUD Panel
+    // 3D World-Space VR/AR HUD Panel (stays visible in VR/AR during play & after game ends)
     const vrHudCanvas = document.createElement('canvas');
     vrHudCanvas.width = 512;
-    vrHudCanvas.height = 160;
+    vrHudCanvas.height = 200;
     const vrHudCtx = vrHudCanvas.getContext('2d');
     const vrHudTex = new THREE.CanvasTexture(vrHudCanvas);
     const vrHudMesh = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.7, 0.52),
-      new THREE.MeshBasicMaterial({ map: vrHudTex, transparent: true, opacity: 0.92 })
+      new THREE.PlaneGeometry(1.8, 0.7),
+      new THREE.MeshBasicMaterial({ map: vrHudTex, transparent: true, opacity: 0.94 })
     );
-    vrHudMesh.position.set(0, 2.55, -3.4);
+    vrHudMesh.position.set(0, 2.45, -3.2);
     vrHudMesh.visible = false;
     playerRig.add(vrHudMesh);
 
     function updateVRHud() {
       if (!vrHudMesh.visible) return;
       const ctx = vrHudCtx;
-      ctx.clearRect(0, 0, 512, 160);
-      ctx.fillStyle = 'rgba(6, 10, 26, 0.82)';
-      ctx.strokeStyle = '#00f0ff';
+      ctx.clearRect(0, 0, 512, 200);
+      ctx.fillStyle = 'rgba(6, 10, 26, 0.86)';
+      ctx.strokeStyle = game.state === 'summary' ? '#ffd166' : '#00f0ff';
       ctx.lineWidth = 4;
-      ctx.fillRect(4, 4, 504, 152);
-      ctx.strokeRect(4, 4, 504, 152);
+      ctx.fillRect(4, 4, 504, 192);
+      ctx.strokeRect(4, 4, 504, 192);
 
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 40px sans-serif';
-      ctx.fillText(`SCORE ${game.score}`, 22, 54);
+      if (game.state === 'summary') {
+        ctx.fillStyle = '#ffd166';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillText((game.summaryHeading || 'SESSION COMPLETE').slice(0, 32), 20, 38);
 
-      ctx.fillStyle = '#00f0ff';
-      ctx.font = 'bold 24px sans-serif';
-      ctx.fillText(`COMBO ${game.combo} (x${game.multiplier})`, 22, 92);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 34px sans-serif';
+        ctx.fillText(`SCORE ${game.score.toLocaleString()}`, 20, 82);
 
-      ctx.fillStyle = game.health > 40 ? '#00ff9d' : '#ff1e56';
-      ctx.fillText(`HP ${Math.round(game.health)}%`, 350, 52);
+        ctx.fillStyle = '#00f0ff';
+        ctx.font = 'bold 22px sans-serif';
+        ctx.fillText(`GRADE ${game.summaryGrade || 'A'}  |  ACC ${game.summaryAccuracy || 0}%`, 20, 118);
 
-      ctx.fillStyle = '#ffd166';
-      ctx.font = 'bold 20px sans-serif';
-      const laneNames = ['LEFT', 'CENTER', 'RIGHT'];
-      ctx.fillText(`LANE: ${laneNames[game.lane]}  |  ${game.speed}x  |  ${game.calories.toFixed(1)} kcal`, 22, 134);
+        ctx.fillStyle = '#e8eefc';
+        ctx.font = 'bold 18px sans-serif';
+        ctx.fillText(`PERF ${game.perfectCount}  |  MISS ${game.missedCount}  |  COMBO ${game.bestCombo}x  |  HP ${Math.round(game.health)}%`, 20, 150);
+
+        ctx.fillStyle = '#00ff9d';
+        ctx.font = 'bold 18px sans-serif';
+        ctx.fillText(`PRESS TRIGGER OR A TO PLAY AGAIN`, 20, 182);
+      } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 40px sans-serif';
+        ctx.fillText(`SCORE ${game.score}`, 22, 54);
+
+        ctx.fillStyle = '#00f0ff';
+        ctx.font = 'bold 24px sans-serif';
+        ctx.fillText(`COMBO ${game.combo} (x${game.multiplier})`, 22, 94);
+
+        ctx.fillStyle = game.health > 40 ? '#00ff9d' : '#ff1e56';
+        ctx.fillText(`HP ${Math.round(game.health)}%`, 350, 52);
+
+        ctx.fillStyle = '#ffd166';
+        ctx.font = 'bold 20px sans-serif';
+        const timeStr = (game.mode === 'endless' || game.mode === 'free' || game.mode === 'boss')
+          ? formatTime(game.elapsed) : formatTime(game.timeRemaining);
+        ctx.fillText(`SPEED ${game.speed}x  |  ${timeStr}  |  ${game.calories.toFixed(1)} kcal`, 22, 136);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 17px sans-serif';
+        ctx.fillText(`PERF ${game.perfectCount}  |  MISS ${game.missedCount}  |  STICK UP/DN: SPEED`, 22, 174);
+      }
       vrHudTex.needsUpdate = true;
     }
 
@@ -1930,54 +2044,45 @@
     const activeFragments = [];
     const activeRings = [];
 
-    // Shared geometries for Quest 3 performance
-    const geoCube = new THREE.BoxGeometry(0.46, 0.46, 0.46);
-    const geoHook = new THREE.CylinderGeometry(0.26, 0.26, 0.46, 6);
-    const geoUpper = new THREE.OctahedronGeometry(0.32, 0);
-    const geoFrag = new THREE.BoxGeometry(0.14, 0.14, 0.14);
-    const geoRing = new THREE.RingGeometry(0.18, 0.28, 20);
-
-    function createDirectionSprite(symbol, colorHex) {
-      const c = document.createElement('canvas');
-      c.width = 128; c.height = 128;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = 'rgba(0,0,0,0)';
-      ctx.clearRect(0, 0, 128, 128);
-      ctx.strokeStyle = colorHex;
-      ctx.lineWidth = 8;
-      ctx.strokeRect(12, 12, 104, 104);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 68px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(symbol, 64, 68);
-      const tex = new THREE.CanvasTexture(c);
-      return new THREE.Mesh(
-        new THREE.PlaneGeometry(0.38, 0.38),
-        new THREE.MeshBasicMaterial({ map: tex, transparent: true })
-      );
+    // Procedural rounded-edge cube geometry for smooth edges & 4-part quarter pieces
+    function createRoundedBoxGeometry(width, height, depth, radius, segments = 4) {
+      const geo = new THREE.BoxGeometry(width, height, depth, segments, segments, segments);
+      const pos = geo.attributes.position;
+      const v = new THREE.Vector3();
+      const inner = new THREE.Vector3();
+      const lx = width / 2 - radius;
+      const ly = height / 2 - radius;
+      const lz = depth / 2 - radius;
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i);
+        inner.set(
+          Math.max(-lx, Math.min(lx, v.x)),
+          Math.max(-ly, Math.min(ly, v.y)),
+          Math.max(-lz, Math.min(lz, v.z))
+        );
+        const dir = v.clone().sub(inner);
+        if (dir.lengthSq() > 0) {
+          dir.normalize().multiplyScalar(radius);
+          v.copy(inner).add(dir);
+          pos.setXYZ(i, v.x, v.y, v.z);
+        }
+      }
+      geo.computeVertexNormals();
+      return geo;
     }
+
+    // Shared uniform rounded cube & 4-quarter shard geometries
+    const geoCube = createRoundedBoxGeometry(0.46, 0.46, 0.46, 0.085, 4);
+    const geoQuarterFrag = createRoundedBoxGeometry(0.22, 0.22, 0.44, 0.04, 2);
+    const geoRing = new THREE.RingGeometry(0.18, 0.28, 20);
 
     // Vertical punch target heights: low (body), mid (in-front), high (head)
     const BLOCK_HEIGHTS = { low: 0.96, mid: 1.38, high: 1.78 };
 
-    function spawnBlock(hand, punchType, lane, zStart, forcedZone = null) {
+    function spawnBlock(hand, punchType, lane, zStart, forcedZone = null, customSpread = null) {
       const isRight = hand === 'right';
       const baseColor = isRight ? 0x6b0f1a : 0x0d2563;
       const emissiveColor = isRight ? 0xb91c1c : 0x1d4ed8;
-      const hexStr = isRight ? '#ef4444' : '#3b82f6';
-
-      let geo = geoCube;
-      let symbol = isRight ? 'R' : 'L';
-      if (punchType === 'hook') {
-        geo = geoHook;
-        symbol = isRight ? '←' : '→';
-      } else if (punchType === 'uppercut') {
-        geo = geoUpper;
-        symbol = '↑';
-      } else if (punchType === 'jab' || punchType === 'cross') {
-        symbol = '●';
-      }
 
       // Determine vertical placement: low, in-front (mid), or high
       let zone = forcedZone;
@@ -1996,71 +2101,51 @@
         color: baseColor,
         emissive: emissiveColor,
         emissiveIntensity: 0.72,
-        metalness: 0.5,
+        metalness: 0.45,
         roughness: 0.22
       });
-      const mesh = new THREE.Mesh(geo, mat);
-      if (punchType === 'hook') mesh.rotation.z = Math.PI / 2;
+      const mesh = new THREE.Mesh(geoCube, mat);
 
-      const xOffset = isRight ? 0.28 : -0.28;
+      const spread = (typeof customSpread === 'number') ? customSpread : 0.28;
+      const xOffset = isRight ? spread : -spread;
       const yBase = BLOCK_HEIGHTS[zone] || BLOCK_HEIGHTS.mid;
-      mesh.position.set(LANE_X[lane] + xOffset, yBase, zStart);
-
-      const frontCue = createDirectionSprite(symbol, hexStr);
-      frontCue.position.set(0, 0, 0.25);
-      mesh.add(frontCue);
-
-      // Glowing wireframe edge
-      const edges = new THREE.LineSegments(
-        new THREE.EdgesGeometry(geo),
-        new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.7 })
-      );
-      mesh.add(edges);
+      mesh.position.set(LANE_X[0] + xOffset, yBase, zStart);
 
       scene.add(mesh);
       activeBlocks.push({
         mesh,
         hand,
         punchType,
-        lane,
+        lane: 0,
         hit: false,
         wrongFlash: 0
       });
     }
 
     function spawnObstacle(kind, lane, zStart) {
-      // kind: 'wall' (lane switch) | 'low' (jump) | 'high' (crouch)
+      // Only overhead crouch hurdles are active
       const group = new THREE.Group();
       const mat = new THREE.MeshStandardMaterial({
         color: 0xff1144,
         emissive: 0xff0033,
         emissiveIntensity: 0.9,
         transparent: true,
-        opacity: 0.55
+        opacity: 0.58
       });
       const borderMat = new THREE.MeshBasicMaterial({ color: 0xff6b8b });
 
-      let mesh;
-      if (kind === 'wall') {
-        mesh = new THREE.Mesh(new THREE.BoxGeometry(0.95, 2.4, 0.35), mat);
-        mesh.position.set(LANE_X[lane], 1.2, 0);
-      } else if (kind === 'low') {
-        mesh = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.55, 0.3), mat);
-        mesh.position.set(0, 0.28, 0);
-      } else {
-        // high overhead barrier — duck underneath!
-        mesh = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.95, 0.35), mat);
-        mesh.position.set(0, 1.92, 0);
-      }
+      // High overhead barrier — player must crouch underneath
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.95, 0.35), mat);
+      mesh.position.set(0, 1.92, 0);
       group.add(mesh);
 
       // Floor warning strip
       const warn = new THREE.Mesh(
-        new THREE.PlaneGeometry(kind === 'wall' ? 0.92 : 3.2, 1.8),
+        new THREE.PlaneGeometry(1.85, 1.8),
         new THREE.MeshBasicMaterial({ color: 0xff1e56, transparent: true, opacity: 0.26, side: THREE.DoubleSide })
       );
       warn.rotation.x = -Math.PI / 2;
-      warn.position.set(kind === 'wall' ? LANE_X[lane] : 0, 0.04, 0.9);
+      warn.position.set(0, 0.04, 0.9);
       group.add(warn);
 
       // Edge frame
@@ -2070,35 +2155,57 @@
 
       group.position.z = zStart;
       scene.add(group);
-      activeObstacles.push({ group, kind, lane, resolved: false });
+      activeObstacles.push({ group, kind: 'high', lane: 0, resolved: false });
     }
 
     function spawnBlockExplosion(position, colorHex, punchVel) {
-      const count = appData.settings.vfxQuality === 'low' ? 6 : (appData.settings.vfxQuality === 'medium' ? 10 : 14);
-      const baseVel = punchVel ? punchVel.clone().multiplyScalar(0.55) : new THREE.Vector3(0, 1.2, -3.5);
-      for (let i = 0; i < count; i++) {
+      // Break cube into exactly 4 rounded parts that move & fall according to controller hand movement
+      const handVel = punchVel ? punchVel.clone() : new THREE.Vector3(0, 0.6, -3.5);
+      const speed = handVel.length();
+      if (speed < 0.2) {
+        handVel.set(0, 0.6, -3.2);
+      } else {
+        const clampedSpeed = Math.max(2.2, Math.min(9.5, speed));
+        handVel.normalize().multiplyScalar(clampedSpeed);
+      }
+
+      const quadrants = [
+        new THREE.Vector3(-0.115,  0.115, 0),
+        new THREE.Vector3( 0.115,  0.115, 0),
+        new THREE.Vector3(-0.115, -0.115, 0),
+        new THREE.Vector3( 0.115, -0.115, 0)
+      ];
+
+      quadrants.forEach((offset) => {
         const mat = new THREE.MeshStandardMaterial({
           color: colorHex,
           emissive: colorHex,
-          emissiveIntensity: 0.9,
+          emissiveIntensity: 0.82,
+          metalness: 0.45,
+          roughness: 0.24,
           transparent: true,
           opacity: 1
         });
-        const frag = new THREE.Mesh(geoFrag, mat);
-        frag.position.copy(position);
-        frag.scale.setScalar(0.6 + Math.random() * 0.7);
+        const frag = new THREE.Mesh(geoQuarterFrag, mat);
+        frag.position.copy(position).add(offset);
         scene.add(frag);
+
+        // Velocity follows hand movement + subtle outward split so the 4 parts separate cleanly
+        const pieceVel = handVel.clone().multiplyScalar(0.85);
+        pieceVel.x += offset.x * 6.5;
+        pieceVel.y += offset.y * 5.0;
+        pieceVel.z += (offset.x * offset.y > 0 ? -0.35 : 0.25);
+
+        // Torque driven by cross product of quadrant offset & hand velocity
+        const torque = new THREE.Vector3().crossVectors(offset, handVel).multiplyScalar(5.5);
+
         activeFragments.push({
           mesh: frag,
-          vel: new THREE.Vector3(
-            baseVel.x + (Math.random() - 0.5) * 4.5,
-            baseVel.y + Math.random() * 3.4,
-            baseVel.z - Math.random() * 3.8
-          ),
-          rot: new THREE.Vector3(Math.random() * 9, Math.random() * 9, Math.random() * 9),
-          life: 0.65 + Math.random() * 0.35
+          vel: pieceVel,
+          rot: torque,
+          life: 1.15
         });
-      }
+      });
 
       // Expanding neon shockwave ring
       const ring = new THREE.Mesh(
@@ -2131,8 +2238,11 @@
       wrongHandCount: 0,
       obstaclesAvoided: 0,
       calories: 0,
-      lane: 1, // 0=Left, 1=Center, 2=Right
+      lane: 0, // Single center lane
       targetRigX: 0,
+      summaryHeading: '',
+      summaryGrade: 'A',
+      summaryAccuracy: 100,
       jumpVel: 0,
       jumpY: 0,
       isJumping: false,
@@ -2180,8 +2290,8 @@
       game.wrongHandCount = 0;
       game.obstaclesAvoided = 0;
       game.calories = 0;
-      game.lane = 1;
-      game.targetRigX = LANE_X[1];
+      game.lane = 0;
+      game.targetRigX = LANE_X[0];
       playerRig.position.set(0, 0, 0);
       game.jumpY = 0;
       game.jumpVel = 0;
@@ -2193,7 +2303,7 @@
       game.beatAccum = 0;
       game.beatCount = 0;
       game.nextSpawnBeat = 2;
-      game.bossMaxHp = game.difficulty === 'legend' ? 260 : (game.difficulty === 'professional' ? 200 : (game.difficulty === 'intermediate' ? 150 : 100));
+      game.bossMaxHp = game.difficulty === 'epic' ? 320 : (game.difficulty === 'legend' ? 260 : (game.difficulty === 'professional' ? 200 : (game.difficulty === 'intermediate' ? 150 : 100)));
       game.bossHp = game.bossMaxHp;
       game.fitnessRound = 1;
       game.fitnessRestTimer = 0;
@@ -2287,9 +2397,13 @@
       appData.profile.highScores = appData.profile.highScores.slice(0, 10);
       saveData();
 
-      // Populate Performance Report Modal
+      // Populate Performance Report Modal & VR/AR HUD summary fields
       const grade = accuracy >= 92 && victory ? 'S' : (accuracy >= 80 ? 'A' : (accuracy >= 65 ? 'B' : (accuracy >= 45 ? 'C' : 'D')));
-      document.getElementById('summary-heading').textContent = customHeading || (victory ? 'Workout Complete!' : 'Knockout — Try Again!');
+      const headingText = customHeading || (victory ? 'Workout Complete!' : 'Knockout — Try Again!');
+      game.summaryHeading = headingText;
+      game.summaryGrade = grade;
+      game.summaryAccuracy = accuracy;
+      document.getElementById('summary-heading').textContent = headingText;
       document.getElementById('summary-grade').textContent = grade;
       document.getElementById('summary-stats').innerHTML = `
         <div class="stat-chip"><div class="sc-val">${game.score.toLocaleString()}</div><div class="sc-lbl">Final Score</div></div>
@@ -2313,7 +2427,13 @@
         achWrap.style.display = 'none';
       }
 
-      document.getElementById('hud').classList.add('hidden');
+      // Keep HUD visible after game ends in Desktop, VR, and AR
+      document.getElementById('hud').classList.remove('hidden');
+      updateHUD();
+      if (renderer.xr.isPresenting || game.isVR || game.isAR) {
+        vrHudMesh.visible = true;
+        updateVRHud();
+      }
       document.getElementById('summary-modal').classList.remove('hidden');
     }
 
@@ -2347,29 +2467,42 @@
       // Warm-up / Cool-down gentle punches
       if (game.warmupTimer > 0 || game.cooldownTimer > 0) {
         const hand = game.beatCount % 2 === 0 ? 'left' : 'right';
-        spawnBlock(hand, hand === 'left' ? 'jab' : 'cross', 1, baseZ);
+        spawnBlock(hand, hand === 'left' ? 'jab' : 'cross', 0, baseZ, game.difficulty === 'epic' ? 'mid' : null);
         setComboCallout(game.warmupTimer > 0 ? 'WARM-UP: EASY JABS' : 'COOL-DOWN: BREATHE');
         game.nextSpawnBeat += 2;
         return;
       }
 
-      // Decide obstacle vs boxing combo
-      const obstacleChance = game.mode === 'training' ? 0.14 : (game.mode === 'endurance' ? 0.36 : 0.25);
-      if (Math.random() < obstacleChance) {
-        const kinds = ['wall', 'low', 'high'];
-        const kind = kinds[Math.floor(Math.random() * kinds.length)];
-        const obsLane = kind === 'wall' ? game.lane : 1;
-        spawnObstacle(kind, obsLane, baseZ);
-        const cue = kind === 'wall' ? 'INCOMING RED WALL — SWITCH LANE!' : (kind === 'low' ? 'LOW BARRIER — JUMP!' : 'OVERHEAD LASER — CROUCH!');
-        setComboCallout(cue);
+      // Epic weave-and-counter: crouch hurdle immediately followed by explosive 3-punch counter combo
+      if (game.difficulty === 'epic' && Math.random() < 0.30) {
+        spawnObstacle('high', 0, baseZ);
+        setComboCallout('EPIC ROLL & COUNTER — CROUCH → L-R-L!');
+        const counterSteps = [
+          { hand: 'left', type: 'hook', beats: 1.15, zone: 'mid', spread: 0.36 },
+          { hand: 'right', type: 'cross', beats: 1.50, zone: 'mid', spread: 0.24 },
+          { hand: 'left', type: 'hook', beats: 1.85, zone: 'mid', spread: 0.38 }
+        ];
+        counterSteps.forEach((step) => {
+          const z = baseZ - step.beats * beatSec * blockSpeed;
+          spawnBlock(step.hand, step.type, 0, z, step.zone, step.spread);
+        });
         game.nextSpawnBeat += 3;
         return;
       }
 
-      // Pick professional boxing combination for active difficulty
+      // Decide obstacle vs boxing combo (only crouch hurdles)
+      const obstacleChance = game.mode === 'training' ? 0.14 : (game.mode === 'endurance' ? 0.36 : 0.25);
+      if (Math.random() < obstacleChance) {
+        spawnObstacle('high', 0, baseZ);
+        setComboCallout('OVERHEAD HURDLE — CROUCH!');
+        game.nextSpawnBeat += 3;
+        return;
+      }
+
+      // Pick professional boxing combination for active difficulty (always single lane 0)
       const pool = BOXING_COMBOS[game.difficulty] || BOXING_COMBOS.beginner;
       const combo = pool[Math.floor(Math.random() * pool.length)];
-      const targetLane = (game.mode === 'training' || Math.random() < 0.55) ? game.lane : Math.floor(Math.random() * 3);
+      const targetLane = 0;
 
       setComboCallout(combo.name);
 
@@ -2379,34 +2512,23 @@
       combo.steps.forEach((step, stepIdx) => {
         const z = baseZ - step.beats * beatSec * blockSpeed;
         const stepZone = step.zone || (step.type === 'uppercut' ? 'low' : zoneCycle[(startZoneIdx + stepIdx) % 3]);
+        const stepSpread = typeof step.spread === 'number' ? step.spread : null;
         if (step.hand === 'both') {
-          spawnBlock('left', 'jab', targetLane, z, stepZone);
-          spawnBlock('right', 'cross', targetLane, z, stepZone);
+          spawnBlock('left', 'jab', targetLane, z, stepZone, stepSpread);
+          spawnBlock('right', 'cross', targetLane, z, stepZone, stepSpread);
         } else {
-          spawnBlock(step.hand, step.type, targetLane, z, stepZone);
+          spawnBlock(step.hand, step.type, targetLane, z, stepZone, stepSpread);
         }
         if (step.beats > maxBeat) maxBeat = step.beats;
       });
 
-      const restBeats = game.difficulty === 'legend' ? 1.35 : (game.difficulty === 'professional' ? 2.2 : (game.difficulty === 'intermediate' ? 2.8 : 3.4));
+      const restBeats = game.difficulty === 'epic' ? 1.15 : (game.difficulty === 'legend' ? 1.35 : (game.difficulty === 'professional' ? 2.2 : (game.difficulty === 'intermediate' ? 2.8 : 3.4)));
       game.nextSpawnBeat += Math.ceil(maxBeat + restBeats);
     }
 
     // =========================================================================
     // 10. PLAYER ACTIONS: PUNCHING, LANE SWITCH, JUMP, CROUCH
     // =========================================================================
-    function switchLane(delta) {
-      if (game.state !== 'playing') return;
-      const next = Math.max(0, Math.min(2, game.lane + delta));
-      if (next !== game.lane) {
-        game.lane = next;
-        game.targetRigX = LANE_X[game.lane];
-        game.calories += 0.18;
-        sound.playSFX('lane');
-        updateLanePills();
-      }
-    }
-
     function triggerJump() {
       if (game.state !== 'playing' || game.isJumping) return;
       game.isJumping = true;
@@ -2439,8 +2561,7 @@
       for (const b of activeBlocks) {
         if (b.hit) continue;
         const dz = Math.abs(b.mesh.position.z - strikeZ);
-        const laneOk = (b.lane === game.lane) || (Math.abs(b.mesh.position.x - playerRig.position.x) < 0.95);
-        if (dz < 1.85 && laneOk && dz < bestDist) {
+        if (dz < 1.85 && dz < bestDist) {
           bestDist = dz;
           best = b;
         }
@@ -2576,13 +2697,12 @@
 
 
 
-      // Beat pulse lighting
+      // Steady arena lighting (no blinking light-blue road reflections)
       const beatHz = (track.bpm * activeSpeed) / 60;
       sound.beatPhase = (sound.beatPhase + rawDt * beatHz) % 1;
-      const pulse = Math.pow(1 - sound.beatPhase, 2.5);
-      cyanLight.intensity = 1.6 + pulse * 1.4;
-      redLight.intensity = 1.6 + pulse * 1.4;
-      purpleLight.intensity = 2.0 + pulse * 1.6;
+      cyanLight.intensity = 2.0;
+      redLight.intensity = 2.0;
+      purpleLight.intensity = 1.8;
 
       // Update fallback synth if remote audio unavailable
       sound.updateFallbackSynth(rawDt, track.bpm, game.speed);
@@ -2629,12 +2749,21 @@
       if (game.state === 'playing') {
         updateGameplay(dt, rawDt, track);
       } else {
-        // Gentle idle claw float on home screen
-        const idleT = performance.now() * 0.0025;
-        leftGlove.position.set(-0.34, appData.settings.standingHeight - 0.34 + Math.sin(idleT) * 0.025, -0.44);
-        leftGlove.rotation.set(0.18, -0.22, -0.15);
-        rightGlove.position.set(0.34, appData.settings.standingHeight - 0.34 + Math.cos(idleT) * 0.025, -0.44);
-        rightGlove.rotation.set(0.18, 0.22, 0.15);
+        if (renderer.xr.isPresenting) {
+          updateXRGloves(rawDt);
+          pollXRControllerInputs();
+          if (game.state === 'summary') {
+            vrHudMesh.visible = true;
+            updateVRHud();
+          }
+        } else {
+          // Gentle idle claw float on home/summary screen
+          const idleT = performance.now() * 0.0025;
+          leftGlove.position.set(-0.34, appData.settings.standingHeight - 0.34 + Math.sin(idleT) * 0.025, -0.44);
+          leftGlove.rotation.set(0.18, -0.22, -0.15);
+          rightGlove.position.set(0.34, appData.settings.standingHeight - 0.34 + Math.cos(idleT) * 0.025, -0.44);
+          rightGlove.rotation.set(0.18, 0.22, 0.15);
+        }
       }
 
       renderer.render(scene, camera);
@@ -2701,22 +2830,16 @@
       }
       playerRig.position.y = game.jumpY;
 
-      // VR/AR Head Tracking for Lane Switch & Crouch + Controller Inputs
+      // VR/AR Head Tracking for Crouch + Controller Inputs (Single Lane)
       const inXR = renderer.xr.isPresenting;
       if (inXR) {
         const xrCam = renderer.xr.getCamera(camera);
         const headY = xrCam.position.y;
-        const headX = xrCam.position.x - playerRig.position.x;
 
         // Real crouch detection
         if (!appData.settings.seatedMode) {
           const crouchThreshold = appData.settings.standingHeight - appData.settings.crouchSensitivity;
           setCrouch(headY < crouchThreshold);
-
-          // Intentional lateral head shift with deadzone hysteresis
-          const sens = appData.settings.moveSensitivity;
-          if (headX < -sens && game.lane > 0) switchLane(-1);
-          else if (headX > sens && game.lane < 2) switchLane(1);
         }
 
         // Controller buttons (Jump + Seated Crouch/Lanes)
@@ -2767,7 +2890,7 @@
           });
         }
 
-        // Missed block passed player
+        // Missed block passed player — reduce 1% health
         if (!b.hit && b.mesh.position.z > 0.75) {
           scene.remove(b.mesh);
           activeBlocks.splice(i, 1);
@@ -2775,8 +2898,18 @@
           game.combo = 0;
           game.multiplier = 1;
           sound.playSFX('miss');
-          showFeedback('MISSED', '#8da2c0');
-          updateHUD();
+          if (game.mode !== 'training' && game.mode !== 'free') {
+            game.health = Math.max(0, game.health - 1);
+            showFeedback('MISSED -1% HP', '#ff6b8b');
+            updateHUD();
+            if (game.health <= 0) {
+              finishSession(false, 'KNOCKOUT — HEALTH DEPLETED');
+              return;
+            }
+          } else {
+            showFeedback('MISSED', '#8da2c0');
+            updateHUD();
+          }
         } else if (b.hit) {
           activeBlocks.splice(i, 1);
         }
@@ -2788,10 +2921,7 @@
         obs.group.position.z += moveZ;
 
         if (!obs.resolved && obs.group.position.z > -0.35 && obs.group.position.z < 0.35) {
-          let hit = false;
-          if (obs.kind === 'wall' && game.lane === obs.lane) hit = true;
-          if (obs.kind === 'low' && game.jumpY < 0.38) hit = true;
-          if (obs.kind === 'high' && !game.isCrouching) hit = true;
+          const hit = !game.isCrouching;
 
           obs.resolved = true;
           if (hit) {
@@ -2815,29 +2945,72 @@
       updateVRHud();
     }
 
-    let xrJumpLatch = false;
-    let xrStickLatch = false;
-    function pollXRControllerInputs() {
-      const rightEntry = xrControllers.right;
-      if (rightEntry && rightEntry.source && rightEntry.source.gamepad) {
-        const gp = rightEntry.source.gamepad;
-        // A button (index 4) or Trigger (index 0) for Jump
-        const jumpPressed = (gp.buttons[4] && gp.buttons[4].pressed) || (gp.buttons[5] && gp.buttons[5].pressed);
-        if (jumpPressed && !xrJumpLatch) triggerJump();
-        xrJumpLatch = !!jumpPressed;
+    let xrSpeedStickLatch = false;
+    let xrRestartLatch = false;
+    const tmpRawVel = new THREE.Vector3();
 
-        // Seated mode thumbstick lane & crouch
-        if (appData.settings.seatedMode && gp.axes && gp.axes.length >= 4) {
-          const axX = gp.axes[2];
-          const axY = gp.axes[3];
-          if (Math.abs(axX) > 0.65 && !xrStickLatch) {
-            switchLane(axX > 0 ? 1 : -1);
-            xrStickLatch = true;
-          } else if (Math.abs(axX) < 0.25) {
-            xrStickLatch = false;
-          }
-          setCrouch(axY > 0.65);
+    function pollXRControllerInputs() {
+      const entries = [xrControllers.left, xrControllers.right].filter(Boolean);
+      let pushedUp = false;
+      let pushedDown = false;
+      let anyStickActive = false;
+      let seatedCrouchHeld = false;
+      let restartPressed = false;
+
+      for (const entry of entries) {
+        if (!entry.source || !entry.source.gamepad) continue;
+        const gp = entry.source.gamepad;
+
+        // Meta Quest joystick Y axis: -1 is UP (increase speed), +1 is DOWN (decrease speed)
+        if (gp.axes && gp.axes.length >= 2) {
+          const axY = gp.axes.length >= 4 ? gp.axes[3] : gp.axes[1];
+          if (axY < -0.6) pushedUp = true;
+          if (axY > 0.6) pushedDown = true;
+          if (Math.abs(axY) >= 0.25) anyStickActive = true;
         }
+
+        // Seated mode crouch via Grip (button 1) or B/Y (button 5)
+        if (appData.settings.seatedMode && gp.buttons) {
+          if ((gp.buttons[1] && gp.buttons[1].pressed) || (gp.buttons[5] && gp.buttons[5].pressed)) {
+            seatedCrouchHeld = true;
+          }
+        }
+
+        // Allow Trigger (0) or A/X (4) to restart when viewing end-of-game HUD in VR/AR
+        if (game.state === 'summary' && gp.buttons) {
+          if ((gp.buttons[0] && gp.buttons[0].pressed) || (gp.buttons[4] && gp.buttons[4].pressed)) {
+            restartPressed = true;
+          }
+        }
+      }
+
+      if (game.state === 'summary') {
+        if (restartPressed && !xrRestartLatch) {
+          startSession();
+        }
+        xrRestartLatch = restartPressed;
+        return;
+      }
+      xrRestartLatch = false;
+
+      if (pushedUp && !xrSpeedStickLatch) {
+        setGameSpeed(Math.min(1.5, game.speed + 0.25));
+        showFeedback(`SPEED ${game.speed}x`, '#00f0ff');
+        pulseHaptics('right', 0.35, 40);
+        pulseHaptics('left', 0.35, 40);
+        xrSpeedStickLatch = true;
+      } else if (pushedDown && !xrSpeedStickLatch) {
+        setGameSpeed(Math.max(0.5, game.speed - 0.25));
+        showFeedback(`SPEED ${game.speed}x`, '#00f0ff');
+        pulseHaptics('right', 0.35, 40);
+        pulseHaptics('left', 0.35, 40);
+        xrSpeedStickLatch = true;
+      } else if (!anyStickActive) {
+        xrSpeedStickLatch = false;
+      }
+
+      if (appData.settings.seatedMode) {
+        setCrouch(seatedCrouchHeld);
       }
     }
 
@@ -2861,7 +3034,9 @@
         glove.getWorldPosition(tmpWorldPos);
         gt.prevPos.copy(gt.pos);
         gt.pos.copy(tmpWorldPos);
-        gt.vel.subVectors(gt.pos, gt.prevPos).divideScalar(Math.max(dt, 0.008));
+        tmpRawVel.subVectors(gt.pos, gt.prevPos).divideScalar(Math.max(dt, 0.008));
+        // Smooth velocity slightly to preserve crisp controller hand direction without tracking jitter
+        gt.vel.lerp(tmpRawVel, 0.65);
         gt.speed = gt.vel.length();
       });
     }
@@ -3026,10 +3201,15 @@
       return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
     }
 
-    function updateLanePills() {
-      for (let i = 0; i < 3; i++) {
-        document.getElementById(`lane-pill-${i}`).classList.toggle('active', game.lane === i);
-      }
+    function syncMuteButtons() {
+      const muted = sound.isMusicMuted;
+      const label = muted ? 'Unmute Music' : 'Mute Music';
+      ['btn-home-mute', 'btn-hud-mute'].forEach((id) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.textContent = label;
+        btn.classList.toggle('btn-muted', muted);
+      });
     }
 
     function updateBossBar() {
@@ -3217,8 +3397,6 @@
       document.getElementById('val-punch-sens').textContent = s.punchSensitivity.toFixed(1);
       document.getElementById('set-crouch-sens').value = s.crouchSensitivity;
       document.getElementById('val-crouch-sens').textContent = `${s.crouchSensitivity.toFixed(2)}m`;
-      document.getElementById('set-move-sens').value = s.moveSensitivity;
-      document.getElementById('val-move-sens').textContent = `${s.moveSensitivity.toFixed(2)}m`;
       document.getElementById('set-height').value = s.standingHeight;
       document.getElementById('val-height').textContent = `${s.standingHeight.toFixed(2)}m`;
       document.getElementById('set-duration').value = s.durationMin;
@@ -3242,6 +3420,8 @@
     document.getElementById('btn-enter-vr').addEventListener('click', () => launchXRSession('immersive-vr'));
     document.getElementById('btn-enter-ar').addEventListener('click', () => launchXRSession('immersive-ar'));
 
+    document.getElementById('btn-home-mute').addEventListener('click', () => sound.toggleMusicMute());
+    document.getElementById('btn-hud-mute').addEventListener('click', () => sound.toggleMusicMute());
     document.getElementById('btn-home-preview').addEventListener('click', () => {
       if (sound.isPreviewing && sound.isMusicPlaying) {
         sound.stopMusic();
@@ -3278,10 +3458,14 @@
     });
     document.getElementById('btn-pause-settings').addEventListener('click', () => {
       syncSettingsInputs();
+      document.getElementById('pause-modal').classList.add('hidden');
       document.getElementById('settings-modal').classList.remove('hidden');
     });
     document.getElementById('btn-close-settings').addEventListener('click', () => {
       document.getElementById('settings-modal').classList.add('hidden');
+      if (game.state === 'paused') {
+        document.getElementById('pause-modal').classList.remove('hidden');
+      }
     });
 
     document.getElementById('btn-open-scores').addEventListener('click', () => {
@@ -3314,11 +3498,6 @@
     document.getElementById('set-crouch-sens').addEventListener('input', (e) => {
       appData.settings.crouchSensitivity = parseFloat(e.target.value);
       document.getElementById('val-crouch-sens').textContent = `${appData.settings.crouchSensitivity.toFixed(2)}m`;
-      saveData();
-    });
-    document.getElementById('set-move-sens').addEventListener('input', (e) => {
-      appData.settings.moveSensitivity = parseFloat(e.target.value);
-      document.getElementById('val-move-sens').textContent = `${appData.settings.moveSensitivity.toFixed(2)}m`;
       saveData();
     });
     document.getElementById('set-height').addEventListener('input', (e) => {
@@ -3366,9 +3545,6 @@
     // On-screen Touch / Click Gameplay Buttons
     document.getElementById('btn-touch-left-punch').addEventListener('click', () => performDesktopPunch('left'));
     document.getElementById('btn-touch-right-punch').addEventListener('click', () => performDesktopPunch('right'));
-    document.getElementById('btn-touch-left').addEventListener('click', () => switchLane(-1));
-    document.getElementById('btn-touch-right').addEventListener('click', () => switchLane(1));
-    document.getElementById('btn-touch-jump').addEventListener('click', triggerJump);
     const btnCrouch = document.getElementById('btn-touch-crouch');
     btnCrouch.addEventListener('pointerdown', () => { game.desktopCrouchHeld = true; });
     btnCrouch.addEventListener('pointerup', () => { game.desktopCrouchHeld = false; });
@@ -3377,7 +3553,17 @@
     // Keyboard Controls (Desktop)
     window.addEventListener('keydown', (e) => {
       if (e.repeat && e.code !== 'ArrowDown') return;
+      if (e.code === 'KeyM') {
+        sound.toggleMusicMute();
+        return;
+      }
       if (e.code === 'Escape') {
+        const settingsEl = document.getElementById('settings-modal');
+        if (game.state === 'paused' && !settingsEl.classList.contains('hidden')) {
+          settingsEl.classList.add('hidden');
+          document.getElementById('pause-modal').classList.remove('hidden');
+          return;
+        }
         if (game.state === 'playing') pauseSession();
         else if (game.state === 'paused') resumeSession();
         return;
@@ -3387,9 +3573,6 @@
       switch (e.code) {
         case 'KeyA': performDesktopPunch('left'); break;
         case 'KeyD': performDesktopPunch('right'); break;
-        case 'ArrowLeft': e.preventDefault(); switchLane(-1); break;
-        case 'ArrowRight': e.preventDefault(); switchLane(1); break;
-        case 'Space': e.preventDefault(); triggerJump(); break;
         case 'ArrowDown': e.preventDefault(); game.desktopCrouchHeld = true; break;
         case 'Equal':
         case 'NumpadAdd':
@@ -3419,6 +3602,7 @@
       renderModes();
       renderTrackList();
       syncSettingsInputs();
+      syncMuteButtons();
       refreshHomeProfile();
       checkWebXRSupport();
 
